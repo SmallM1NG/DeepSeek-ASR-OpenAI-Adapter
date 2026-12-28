@@ -70,8 +70,8 @@ function Assert-LiteNotice([string]$Text, [string]$Name, [string]$Hash) {
 function Get-LiteExecutable([string]$Source) {
     $repo = Join-Path $projectRoot 'ci/ffmpeg'
     $manifest = Join-Path $repo 'windows-amd64.sha256'
-    # FFmpeg 9.1 + Opus 1.6.1, run 51986537998.
-    $digest = '1D5D1B421411449A79DC2135AECC406D63487FE017474B136D9675909E4A01F4'
+    # FFmpeg 9.1 + Opus 1.6.1, run 52216508076.
+    $digest = 'E61B7E166A70A8A5F942EB13EE1C25378AC2926AC54D05B4FCA7F254AB02EA8B'
     Assert-LiteFile $manifest $digest
     if ($Source) {
         $Source = (Resolve-Path -LiteralPath $Source).Path
