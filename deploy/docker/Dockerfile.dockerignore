@@ -1,0 +1,15 @@
+# Only send Go sources, dependency metadata and notices. In particular,
+# exclude local keys, configuration files, recordings and Windows packages.
+**
+!go.mod
+!go.sum
+!LICENSE
+!THIRD-PARTY-LICENSES.txt
+!main.go
+
+# Keep package directories visible to COPY, but only include Go source files.
+!internal/
+internal/*.*
+internal/*/*
+!internal/**/*.go
+**/*_test.go

@@ -1,0 +1,75 @@
+name: Build FFmpeg Lite (Windows x64)
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the cross toolchain and fixture generator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential gcc-mingw-w64-x86-64-win32 \
+            binutils-mingw-w64-x86-64 mingw-w64-x86-64-dev nasm pkg-config xz-utils curl ffmpeg
+      - name: Compile pinned sources and collect licenses
+        run: |
+          mkdir "$RUNNER_TEMP/candidate"
+          bash ci/ffmpeg/build.sh "$RUNNER_TEMP/candidate/package"
+      - name: Check that the Git source archive contains every Lite build input
+        run: |
+          mkdir "$RUNNER_TEMP/release-source"
+          git archive HEAD -- ci/ffmpeg | tar -x -C "$RUNNER_TEMP/release-source"
+          for src in "$RUNNER_TEMP/candidate/package/source/"*; do
+            cmp "$src" "$RUNNER_TEMP/release-source/ci/ffmpeg/${src##*/}"
+          done
+      - name: Generate synthetic inputs with Ubuntu's full FFmpeg
+        run: bash ci/ffmpeg/fixtures.sh "$RUNNER_TEMP/candidate/samples"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: untested-ffmpeg-win64
+          path: ${{ runner.temp }}/candidate/
+          retention-days: 1
+          if-no-files-found: error
+          overwrite: true
+
+  verify:
+    needs: compile
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        if: hashFiles('internal/audio/cloud_test.go') != ''
+        with:
+          go-version: '1.27.3'
+          cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: untested-ffmpeg-win64
+          path: ${{ runner.temp }}/candidate
+      - name: Check binary, source and license integrity
+        shell: bash
+        run: |
+          cd "$(cygpath -u "$RUNNER_TEMP")/candidate/package"
+          sha256sum -c SHA256SUMS
+      - name: Test the isolated Windows audio CLI with synthetic media
+        shell: pwsh
+        run: ./ci/ffmpeg/verify.ps1 -Candidate (Join-Path $env:RUNNER_TEMP 'candidate')
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ffmpeg-lite-windows-amd64
+          path: ${{ runner.temp }}/candidate/package/
+          retention-days: 14
+          if-no-files-found: error
+          overwrite: true

@@ -1,0 +1,9 @@
+# Preserve the exact upstream license texts, including line endings.
+/LICENSE -text
+/THIRD-PARTY-LICENSES.txt -text
+/deploy/linux/*.service text eol=lf
+/ci/ffmpeg/*.sh text eol=lf
+# Release source archives must contain the original tarballs, not LFS pointers.
+/ci/ffmpeg/*.tar.xz binary -filter
+/ci/ffmpeg/*.tar.gz binary -filter
+/ci/ffmpeg/windows-amd64.sha256 -text

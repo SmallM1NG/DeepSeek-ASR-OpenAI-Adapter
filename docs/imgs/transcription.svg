@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 422" role="img" aria-labelledby="title desc">
+  <title id="title">POST /v1/audio/transcriptions</title>
+  <desc id="desc">The adapter authenticates and queues a request, prepares the entire recording, and submits independent chunks to DeepSeek. Responses can arrive out of order. The adapter records usage, joins results in order, and returns JSON or text.</desc>
+  <defs>
+    <marker id="forward" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#1867bd"/></marker>
+    <marker id="back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#08786c"/></marker>
+    <style>
+      text{font-family:Consolas,'Liberation Mono',monospace;font-size:16px;fill:#1a314c;text-anchor:middle}
+      .key{font-weight:bold;font-size:17px}.note{font-size:15px;fill:#495f78}.route{font-weight:bold;font-size:18px;fill:#fff}
+      .forward{stroke:#1867bd;marker-end:url(#forward)}.back{stroke:#08786c;marker-end:url(#back)}
+      .forward,.back{fill:none;stroke-width:2.5;stroke-linejoin:round}
+    </style>
+  </defs>
+  <rect width="1080" height="422" rx="14" fill="#f6f9fd"/>
+  <rect x="20" y="18" width="1040" height="50" rx="8" fill="#172f4a"/>
+  <text class="route" x="226" y="50">POST /v1/audio/transcriptions</text>
+  <path d="M445 43H635" stroke="#82b4e4" stroke-width="2"/><path d="M625 37L636 43L625 49" fill="none" stroke="#82b4e4" stroke-width="2"/>
+  <text class="route" x="853" y="50">POST /v1/tools/asr</text>
+  <rect x="191" y="87" width="698" height="316" rx="14" fill="#e9f0f8" stroke="#bfcee1"/>
+  <text class="key" x="540" y="117">deepseek-asr-openai-adapter</text>
+  <g fill="#fff" stroke="#bfcee1">
+    <rect x="20" y="135" width="143" height="248" rx="10"/><rect x="917" y="135" width="143" height="248" rx="10"/>
+    <rect x="210" y="135" width="194" height="92" rx="9"/><rect x="443" y="135" width="194" height="92" rx="9"/><rect x="676" y="135" width="194" height="92" rx="9"/>
+    <rect x="210" y="291" width="194" height="92" rx="9"/><rect x="443" y="291" width="194" height="92" rx="9"/><rect x="676" y="291" width="194" height="92" rx="9"/>
+  </g>
+  <g class="forward"><path d="M163 181H206"/><path d="M404 181H439"/><path d="M637 181H672"/><path d="M870 181H913"/></g>
+  <g class="back"><path d="M917 337H874"/><path d="M676 337H641"/><path d="M443 337H408"/><path d="M210 337H167"/></g>
+  <text class="key" x="91" y="187">Client</text>
+  <path d="M46 256h10m5-11v22m8-35v48m8-36v24m8-39v54m8-66v78m8-59v40m8-28v16m8-28v40m8-30v20m6-10h7" stroke="#1867bd" stroke-width="4" stroke-linecap="round"/>
+  <text x="91" y="342">json | text</text>
+  <text class="key" x="988" y="187">DeepSeek</text>
+  <g fill="#e7f0fc" stroke="#1867bd"><rect x="938" y="221" width="100" height="20" rx="4"/><rect x="938" y="250" width="100" height="20" rx="4"/><rect x="938" y="279" width="100" height="20" rx="4"/></g>
+  <text x="988" y="237">ASR 1</text><text x="988" y="266">ASR 2</text><text x="988" y="295">ASR 3</text>
+  <text x="988" y="342">text + ms</text>
+  <text class="key" x="307" y="172">1. Accept file</text><text class="note" x="307" y="199">Check key and queue</text>
+  <text class="key" x="540" y="172">2. Prepare audio</text><text class="note" x="540" y="199">WAV or Ogg Opus</text>
+  <text class="key" x="773" y="172">3. Send chunks</text><text class="note" x="773" y="199">Up to 120 s / 8 MiB</text>
+  <text class="key" x="773" y="328">4. Read results</text><text class="note" x="773" y="355">Retry 429 or 503</text>
+  <text class="key" x="540" y="328">5. Track usage</text><text class="note" x="540" y="355">Estimate cost</text>
+  <text class="key" x="307" y="328">6. Merge text</text><text class="note" x="307" y="355">In recording order</text>
+</svg>

@@ -1,0 +1,33 @@
+name: deepseek-asr-openai-adapter
+
+services:
+  adapter:
+    container_name: deepseek-asr-openai-adapter
+    image: deepseek-asr-openai-adapter:v0.1.0
+    pull_policy: never
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+    restart: unless-stopped
+    stop_grace_period: 15s
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - adapter-data:/app/data
+      - type: bind
+        source: ../../config.yaml
+        target: /app/config.yaml
+        read_only: true
+        bind:
+          create_host_path: false
+    read_only: true
+    # FFmpeg needs seekable uploads. Keep them off the image and host volumes.
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  adapter-data:

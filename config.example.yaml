@@ -1,0 +1,133 @@
+# DeepSeek ASR OpenAI Adapter
+# Save as config.yaml and restart the adapter after changes.
+# Relative paths start in the folder containing this file.
+
+# ======== Program and files =======================================
+
+# Display language only: en-US, zh-CN, ja-JP, ko-KR, ru-RU.
+language: en-US
+
+# Logs and usage totals. Keep the default for the Docker volume.
+data_dir: data
+
+# Temporary audio files. Leave blank to use the system temp folder.
+temp_dir: ""
+
+# Remove abandoned adapter workspaces at startup.
+cleanup_stale_temp: true
+
+# Write daily logs to data_dir/logs/.
+log_to_file: true
+
+# Days of logs to keep, including today (1-3650).
+log_retention_days: 7
+
+# ======== Network and authentication ==============================
+
+# Address and port. The default allows connections from this computer only.
+listen: 127.0.0.1:8000
+
+auth:
+  # passthrough: clients supply their own DeepSeek keys. Leave both keys blank.
+  # fixed: set two different keys below.
+  mode: passthrough
+
+  # Fixed mode: give this access key to your clients.
+  adapter_key: ""
+
+  # Fixed mode: keep this DeepSeek API key on the server.
+  deepseek_api_key: ""
+
+  # Fixed mode: check the key and available balance at startup.
+  check_on_start: true
+
+# ======== Local audio input =======================================
+
+# Leave blank for auto-detection (adapter folder, then PATH), including Lite.
+# Enter the path to the FFmpeg executable or its folder, not a version number.
+# Windows file:   'D:\FFmpeg\bin\ffmpeg.exe'
+# Windows folder: 'D:\FFmpeg\bin'
+# Linux file:     '/usr/bin/ffmpeg'
+ffmpeg_path: ""
+
+# Audio track, not channel. 0 is the first track. Others require FFmpeg.
+audio_track_index: 0
+
+# Send eligible Ogg Opus files unchanged, including tags.
+# For stereo files sent this way, DeepSeek uses only the left channel.
+passthrough_ogg_opus: false
+
+# ======== Audio sent to DeepSeek ==================================
+
+# wav (mono PCM16) or ogg_opus (lossy, requires FFmpeg with libopus).
+upstream_audio_format: wav
+
+# WAV only. Sample rate in Hz: 8000, 16000, 22050, 24000, 32000, 44100, 48000.
+wav_sample_rate_hz: 16000
+
+# Opus only. Bitrate in kbps (1-256). With VBR this is the target rate.
+opus_bitrate_kbps: 32
+
+# Opus only. false: constant bitrate. true: variable bitrate.
+opus_vbr: false
+
+# ======== Recording limits and splitting ==========================
+
+# Maximum size of the original upload in MiB, before conversion.
+max_upload_mb: 200
+
+# Maximum length of the whole recording in seconds.
+max_duration_seconds: 3600
+
+# Seconds per chunk (1-120). Each chunk must also fit within 8 MiB.
+chunk_seconds: 120
+
+# Start looking for a quiet cut this many seconds before the chunk limit.
+# Use a larger value than the end offset, or set both to 0 for exact cuts.
+silence_search_start_seconds: 20
+
+# Stop looking this many seconds before the same limit.
+silence_search_end_seconds: 5
+
+# Time to decode, split and encode the recording (1-86400 seconds).
+preprocess_timeout_seconds: 180
+
+# Total time after upload, including preparation and retries (1-86400 seconds).
+processing_timeout_seconds: 1200
+
+# ======== Local concurrency and retries ===========================
+
+# Active transcriptions and key checks combined.
+max_concurrent_requests: 2
+
+# Waiting transcriptions. Set to 0 to reject new requests when busy.
+max_queued_requests: 8
+
+# Time to wait for a free slot (1-1200 seconds).
+queue_timeout_seconds: 30
+
+# Parallel chunks for this instance (1-50). All clients share the account limit.
+max_parallel_chunks: 5
+
+# Time per attempt, including upload and response (1-1200 seconds).
+upstream_timeout_seconds: 120
+
+# Extra attempts for HTTP 429 and 503 only. Set to 0 to disable retries.
+max_retries: 2
+
+# ======== Logs, usage and cost ====================================
+
+# Log request details and track usage. Transcript output is independent.
+log_requests: true
+
+# Print the final transcript to the console.
+show_transcription: false
+
+# Save the final transcript in the daily log. Requires log_to_file: true.
+log_transcription: false
+
+# Save totals to data_dir/stats.json when request logging is on.
+persist_stats: true
+
+# Estimated cost in CNY per hour of audio. This does not affect billing.
+price_cny_per_hour: 0.39

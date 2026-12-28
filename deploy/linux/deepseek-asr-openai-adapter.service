@@ -1,0 +1,23 @@
+[Unit]
+Description=DeepSeek ASR OpenAI Adapter
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=deepseek-asr-openai-adapter
+Group=deepseek-asr-openai-adapter
+WorkingDirectory=/opt/deepseek-asr-openai-adapter
+ExecStart=/opt/deepseek-asr-openai-adapter/deepseek-asr-openai-adapter --config /opt/deepseek-asr-openai-adapter/config.yaml
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=15s
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/opt/deepseek-asr-openai-adapter/data
+
+[Install]
+WantedBy=multi-user.target
